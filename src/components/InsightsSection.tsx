@@ -17,7 +17,7 @@ export function InsightsSection() {
     <section
       id="insights"
       data-theme="light"
-      className="relative overflow-hidden bg-[#f9f8f3] py-24 text-[#151314] md:py-32 border-b border-black/10"
+      className="relative overflow-hidden bg-[#f9f8f3] py-24 text-[#151314] md:py-32 border-b border-black/10 [content-visibility:auto] [contain-intrinsic-size:auto_760px]"
     >
       {/* Centered Giant Header */}
       <div className="mx-auto max-w-[1440px] px-6 text-center md:px-10">
@@ -107,7 +107,7 @@ export function InsightsSection() {
                   </span>
                 )}
 
-                <span className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#151314]/80 text-white backdrop-blur-md transition-all group-hover:bg-[#ff8b77]">
+                <span className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#151314]/85 text-white transition-all group-hover:bg-[#ff8b77]">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
               </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import gsap from "gsap";
 import { ArrowLeft, ArrowRight, ArrowUpRight, TrendingUp } from "lucide-react";
 import { CASES_HEADER, CASE_STUDIES } from "@/data/breakthrough";
 import {
@@ -11,68 +10,91 @@ import {
 import { HandDrawnCurvedArrow } from "./icons";
 import { BreakthroughButton } from "./BreakthroughButton";
 
+type GsapInstance = typeof import("gsap").default;
+type GsapTimeline = ReturnType<GsapInstance["timeline"]>;
+
 interface CasesSectionProps {
   onOpenDiscovery: () => void;
 }
 
 export function CasesSection({ onOpenDiscovery }: CasesSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
   const activeIndexRef = useRef(0);
   const isAnimatingRef = useRef(false);
-  const activeTlRef = useRef<gsap.core.Timeline | null>(null);
+  const isInitializedRef = useRef(false);
+  const gsapRef = useRef<GsapInstance | null>(null);
+  const activeTlRef = useRef<GsapTimeline | null>(null);
 
   const topBarRefs = useRef<(HTMLDivElement | null)[]>([]);
   const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
   const textSlideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const linesMapRef = useRef<HTMLElement[][]>([]);
 
-  const applyInstantStates = useCallback((currentIdx: number) => {
-    CASE_STUDIES.forEach((_, idx) => {
-      const isActive = idx === currentIdx;
-      const topBar = topBarRefs.current[idx];
-      const img = imgRefs.current[idx];
-      const textWrap = textSlideRefs.current[idx];
-
-      if (textWrap) {
-        const splitEls = Array.from(
-          textWrap.querySelectorAll<HTMLElement>("[data-bt-case-split]")
-        );
-        const allLines = splitEls.flatMap((el) =>
-          splitElementIntoMaskedLines(el)
-        );
-        linesMapRef.current[idx] = allLines;
-
-        gsap.set(textWrap, {
-          autoAlpha: isActive ? 1 : 0,
-          pointerEvents: isActive ? "auto" : "none",
-        });
-        gsap.set(allLines, { yPercent: isActive ? 0 : 110 });
-      }
-
-      if (topBar) {
-        gsap.set(topBar, {
-          autoAlpha: isActive ? 1 : 0,
-          pointerEvents: isActive ? "auto" : "none",
-        });
-      }
-
-      if (img) {
-        gsap.set(img, {
-          autoAlpha: isActive ? 1 : 0,
-          clipPath: isActive
-            ? "inset(0% 0% 0% 0%)"
-            : "inset(100% 0% 0% 0%)",
-          scale: 1,
-          zIndex: isActive ? 2 : 1,
-        });
-      }
-    });
+  const getGsap = useCallback(async () => {
+    if (!gsapRef.current) {
+      gsapRef.current = (await import("gsap")).default;
+    }
+    return gsapRef.current;
   }, []);
 
+  const applyInstantStates = useCallback(
+    async (currentIdx: number) => {
+      const gsap = await getGsap();
+      isInitializedRef.current = true;
+      CASE_STUDIES.forEach((_, idx) => {
+        const isActive = idx === currentIdx;
+        const topBar = topBarRefs.current[idx];
+        const img = imgRefs.current[idx];
+        const textWrap = textSlideRefs.current[idx];
+
+        if (textWrap) {
+          const splitEls = Array.from(
+            textWrap.querySelectorAll<HTMLElement>("[data-bt-case-split]")
+          );
+          const allLines = splitEls.flatMap((el) =>
+            splitElementIntoMaskedLines(el)
+          );
+          linesMapRef.current[idx] = allLines;
+
+          gsap.set(textWrap, {
+            autoAlpha: isActive ? 1 : 0,
+            pointerEvents: isActive ? "auto" : "none",
+          });
+          gsap.set(allLines, { yPercent: isActive ? 0 : 110 });
+        }
+
+        if (topBar) {
+          gsap.set(topBar, {
+            autoAlpha: isActive ? 1 : 0,
+            pointerEvents: isActive ? "auto" : "none",
+          });
+        }
+
+        if (img) {
+          gsap.set(img, {
+            autoAlpha: isActive ? 1 : 0,
+            clipPath: isActive
+              ? "inset(0% 0% 0% 0%)"
+              : "inset(100% 0% 0% 0%)",
+            scale: 1,
+            zIndex: isActive ? 2 : 1,
+          });
+        }
+      });
+    },
+    [getGsap]
+  );
+
   const goToCase = useCallback(
-    (targetIdx: number) => {
+    async (targetIdx: number) => {
       const currentIdx = activeIndexRef.current;
       if (isAnimatingRef.current || targetIdx === currentIdx) return;
+
+      const gsap = await getGsap();
+      if (!isInitializedRef.current) {
+        await applyInstantStates(currentIdx);
+      }
 
       const outTop = topBarRefs.current[currentIdx];
       const inTop = topBarRefs.current[targetIdx];
@@ -88,7 +110,7 @@ export function CasesSection({ onOpenDiscovery }: CasesSectionProps) {
       if (prefersReducedMotion()) {
         activeIndexRef.current = targetIdx;
         setActiveIndex(targetIdx);
-        applyInstantStates(targetIdx);
+        await applyInstantStates(targetIdx);
         return;
       }
 
@@ -187,39 +209,56 @@ export function CasesSection({ onOpenDiscovery }: CasesSectionProps) {
 
       tl.set(outText, { autoAlpha: 0, pointerEvents: "none" }, ">");
     },
-    [applyInstantStates]
+    [applyInstantStates, getGsap]
   );
 
   useEffect(() => {
+    const sectionEl = sectionRef.current;
+    if (!sectionEl) return;
+
     let cancelled = false;
     const init = () => {
-      if (cancelled) return;
-      applyInstantStates(activeIndexRef.current);
+      if (cancelled || isInitializedRef.current) return;
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (!cancelled && !isInitializedRef.current) {
+            void applyInstantStates(activeIndexRef.current);
+          }
+        });
+      } else {
+        void applyInstantStates(activeIndexRef.current);
+      }
     };
 
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(init);
-    } else {
-      init();
-    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          io.disconnect();
+          init();
+        }
+      },
+      { rootMargin: "350px 0px" }
+    );
+    io.observe(sectionEl);
 
     let lastWidth = window.innerWidth;
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     const onResize = () => {
-      if (window.innerWidth === lastWidth) return;
+      if (!isInitializedRef.current || window.innerWidth === lastWidth) return;
       lastWidth = window.innerWidth;
       if (resizeTimer) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         activeTlRef.current?.kill();
         activeTlRef.current = null;
         isAnimatingRef.current = false;
-        applyInstantStates(activeIndexRef.current);
+        void applyInstantStates(activeIndexRef.current);
       }, 150);
     };
 
     window.addEventListener("resize", onResize);
     return () => {
       cancelled = true;
+      io.disconnect();
       activeTlRef.current?.kill();
       activeTlRef.current = null;
       window.removeEventListener("resize", onResize);
@@ -230,19 +269,20 @@ export function CasesSection({ onOpenDiscovery }: CasesSectionProps) {
   const handlePrev = () => {
     const prev =
       (activeIndexRef.current - 1 + CASE_STUDIES.length) % CASE_STUDIES.length;
-    goToCase(prev);
+    void goToCase(prev);
   };
 
   const handleNext = () => {
     const next = (activeIndexRef.current + 1) % CASE_STUDIES.length;
-    goToCase(next);
+    void goToCase(next);
   };
 
   return (
     <section
       id="cases"
+      ref={sectionRef}
       data-theme="light"
-      className="relative overflow-hidden bg-[#f9f8f3] pt-14 pb-24 text-[#151314] md:pt-24 md:pb-32"
+      className="relative overflow-hidden bg-[#f9f8f3] pt-14 pb-24 text-[#151314] md:pt-24 md:pb-32 [content-visibility:auto] [contain-intrinsic-size:auto_1050px]"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-10">
         {/* Centered Giant Heading + Handwritten "Measured in ROI" Annotation */}

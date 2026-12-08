@@ -1,16 +1,12 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   SHOWCASE_TILES_ROW_1,
   SHOWCASE_TILES_ROW_2,
 } from "@/data/breakthrough";
 import { prefersReducedMotion } from "@/lib/splitMaskedLines";
 import type { ShowcaseTile } from "@/types/content";
-
-gsap.registerPlugin(ScrollTrigger);
 
 export function ShowcaseCollageSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -19,43 +15,79 @@ export function ShowcaseCollageSection() {
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
+    const sectionEl = sectionRef.current;
+    if (!sectionEl) return;
 
-    const ctx = gsap.context(() => {
-      if (row1Ref.current && sectionRef.current) {
-        gsap.fromTo(
-          row1Ref.current,
-          { xPercent: 1.8 },
-          {
-            xPercent: -3.2,
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.8,
-            },
-          }
-        );
-      }
-      if (row2Ref.current && sectionRef.current) {
-        gsap.fromTo(
-          row2Ref.current,
-          { xPercent: -3.2 },
-          {
-            xPercent: 1.8,
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.8,
-            },
-          }
-        );
-      }
-    }, sectionRef);
+    let cancelled = false;
+    let initialized = false;
+    let cleanup: (() => void) | undefined;
 
-    return () => ctx.revert();
+    const initGsap = async () => {
+      if (initialized || cancelled) return;
+      initialized = true;
+
+      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (cancelled) return;
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      const ctx = gsap.context(() => {
+        if (row1Ref.current && sectionRef.current) {
+          gsap.fromTo(
+            row1Ref.current,
+            { xPercent: 1.8 },
+            {
+              xPercent: -3.2,
+              ease: "none",
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.8,
+              },
+            }
+          );
+        }
+        if (row2Ref.current && sectionRef.current) {
+          gsap.fromTo(
+            row2Ref.current,
+            { xPercent: -3.2 },
+            {
+              xPercent: 1.8,
+              ease: "none",
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.8,
+              },
+            }
+          );
+        }
+      }, sectionRef);
+
+      cleanup = () => ctx.revert();
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          io.disconnect();
+          initGsap();
+        }
+      },
+      { rootMargin: "400px 0px" }
+    );
+    io.observe(sectionEl);
+
+    return () => {
+      cancelled = true;
+      io.disconnect();
+      cleanup?.();
+    };
   }, []);
 
   const renderTile = (tile: ShowcaseTile) => {
@@ -90,7 +122,7 @@ export function ShowcaseCollageSection() {
               {tile.client}
             </p>
           </div>
-          <span className="shrink-0 rounded-full border border-white/15 bg-white/15 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+          <span className="shrink-0 rounded-full border border-white/20 bg-black/55 px-3 py-1 text-[11px] font-semibold text-white">
             {tile.metric}
           </span>
         </div>
@@ -103,7 +135,7 @@ export function ShowcaseCollageSection() {
       ref={sectionRef}
       data-theme="light"
       aria-label="Featured work showcase"
-      className="relative overflow-hidden bg-[#f9f8f3] pb-20 md:pb-28"
+      className="relative overflow-hidden bg-[#f9f8f3] pb-20 md:pb-28 [content-visibility:auto] [contain-intrinsic-size:auto_760px]"
     >
       <div className="mx-auto max-w-[1520px] space-y-5 px-4 md:space-y-6 md:px-6">
         <div

@@ -44,7 +44,9 @@ export function BreakthroughHeader({
       if (!rafId) rafId = window.requestAnimationFrame(updateHeaderState);
     };
 
-    updateHeaderState();
+    if (window.scrollY > 0) {
+      updateHeaderState();
+    }
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate, { passive: true });
     return () => {
@@ -184,9 +186,9 @@ export function BreakthroughHeader({
       <div
         aria-hidden={!menuOpen}
         inert={!menuOpen ? true : undefined}
-        className={`fixed inset-0 z-[55] bg-[#08080a]/97 backdrop-blur-xl transition-all duration-500 ${
+        className={`fixed inset-0 z-[55] bg-[#08080a]/97 transition-all duration-500 ${
           menuOpen
-            ? "opacity-100 pointer-events-auto"
+            ? "opacity-100 pointer-events-auto backdrop-blur-xl"
             : "opacity-0 pointer-events-none"
         }`}
       >

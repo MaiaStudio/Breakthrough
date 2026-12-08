@@ -33,7 +33,7 @@ export function ClosingFooterSection({
   return (
     <footer
       data-theme="light"
-      className="relative z-0 md:sticky md:bottom-0 overflow-hidden bg-[#f2efe6] pt-10 pb-6 text-[#151314] md:pt-11 md:pb-6"
+      className="relative z-0 md:sticky md:bottom-0 overflow-hidden bg-[#f2efe6] pt-10 pb-6 text-[#151314] md:pt-11 md:pb-6 [content-visibility:auto] [contain-intrinsic-size:auto_920px] md:[content-visibility:visible]"
     >
       {/* Subtle Warm Coral Top Horizon Glow */}
       <div

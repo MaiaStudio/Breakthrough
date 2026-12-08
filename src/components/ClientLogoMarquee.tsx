@@ -11,7 +11,7 @@ export function ClientLogoMarquee() {
     <section
       id="clients"
       data-theme="light"
-      className="relative bg-[#f9f8f3] py-10 md:py-14 border-y border-black/[0.08] text-[#151314]"
+      className="relative bg-[#f9f8f3] py-10 md:py-14 border-y border-black/[0.08] text-[#151314] [content-visibility:auto] [contain-intrinsic-size:auto_180px]"
     >
       <div className="mx-auto mb-6 flex max-w-[1440px] items-center justify-between px-6 md:px-10">
         <p className="font-mono-label text-[11px] uppercase tracking-[0.2em] text-[#555557]">

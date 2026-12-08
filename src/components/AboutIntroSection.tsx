@@ -1,14 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
 import { ABOUT_CONTENT, CASE_STUDIES, TEAM_MEMBERS } from "@/data/breakthrough";
 import { prefersReducedMotion } from "@/lib/splitMaskedLines";
 import { BreakthroughButton } from "./BreakthroughButton";
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface AboutIntroSectionProps {
   onOpenDiscovery: () => void;
@@ -69,68 +65,105 @@ export function AboutIntroSection({ onOpenDiscovery }: AboutIntroSectionProps) {
     };
   }, []);
 
-  // Scroll-scrubbed blur-to-sharp headline + viewport count-up for stats
+  // Scroll-scrubbed blur-to-sharp headline + viewport count-up for stats (lazy-loads GSAP near viewport)
   useEffect(() => {
     if (prefersReducedMotion()) {
       setCounts(ABOUT_CONTENT.stats.map((s) => s.target));
       return;
     }
 
-    let countTween: gsap.core.Tween | null = null;
+    const sectionEl = sectionRef.current;
+    if (!sectionEl) return;
 
-    const ctx = gsap.context(() => {
-      const targets = wordsRef.current.filter(Boolean);
-      if (targets.length && sectionRef.current) {
-        gsap.fromTo(
-          targets,
-          {
-            filter: "blur(8px)",
-            opacity: 0.24,
-          },
-          {
-            filter: "blur(0px)",
-            opacity: 1,
-            stagger: 0.08,
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 78%",
-              end: "center 48%",
-              scrub: 0.6,
+    let cancelled = false;
+    let initialized = false;
+    let cleanup: (() => void) | undefined;
+
+    const initGsap = async () => {
+      if (initialized || cancelled) return;
+      initialized = true;
+
+      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (cancelled) return;
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      let countTween: gsap.core.Tween | null = null;
+
+      const ctx = gsap.context(() => {
+        const targets = wordsRef.current.filter(Boolean);
+        if (targets.length && sectionRef.current) {
+          gsap.fromTo(
+            targets,
+            {
+              filter: "blur(8px)",
+              opacity: 0.24,
             },
-          }
-        );
-      }
-
-      if (statsWrapRef.current) {
-        ScrollTrigger.create({
-          trigger: statsWrapRef.current,
-          start: "top 88%",
-          once: true,
-          onEnter: () => {
-            const proxy = { v0: 0, v1: 0, v2: 0 };
-            countTween = gsap.to(proxy, {
-              v0: ABOUT_CONTENT.stats[0].target,
-              v1: ABOUT_CONTENT.stats[1].target,
-              v2: ABOUT_CONTENT.stats[2].target,
-              duration: 1.6,
-              ease: "power3.out",
-              onUpdate: () => {
-                setCounts([
-                  Math.round(proxy.v0),
-                  Math.round(proxy.v1),
-                  Math.round(proxy.v2),
-                ]);
+            {
+              filter: "blur(0px)",
+              opacity: 1,
+              stagger: 0.08,
+              ease: "none",
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top 78%",
+                end: "center 48%",
+                scrub: 0.6,
               },
-            });
-          },
-        });
-      }
-    }, sectionRef);
+            }
+          );
+        }
+
+        if (statsWrapRef.current) {
+          ScrollTrigger.create({
+            trigger: statsWrapRef.current,
+            start: "top 88%",
+            once: true,
+            onEnter: () => {
+              const proxy = { v0: 0, v1: 0, v2: 0 };
+              countTween = gsap.to(proxy, {
+                v0: ABOUT_CONTENT.stats[0].target,
+                v1: ABOUT_CONTENT.stats[1].target,
+                v2: ABOUT_CONTENT.stats[2].target,
+                duration: 1.6,
+                ease: "power3.out",
+                onUpdate: () => {
+                  setCounts([
+                    Math.round(proxy.v0),
+                    Math.round(proxy.v1),
+                    Math.round(proxy.v2),
+                  ]);
+                },
+              });
+            },
+          });
+        }
+      }, sectionRef);
+
+      cleanup = () => {
+        countTween?.kill();
+        ctx.revert();
+      };
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          io.disconnect();
+          initGsap();
+        }
+      },
+      { rootMargin: "100px 0px" }
+    );
+    io.observe(sectionEl);
 
     return () => {
-      countTween?.kill();
-      ctx.revert();
+      cancelled = true;
+      io.disconnect();
+      cleanup?.();
     };
   }, []);
 
@@ -143,7 +176,7 @@ export function AboutIntroSection({ onOpenDiscovery }: AboutIntroSectionProps) {
       id="about"
       ref={sectionRef}
       data-theme="light"
-      className="relative overflow-x-clip bg-[#f9f8f3] pt-24 pb-20 text-[#151314] md:pt-36 md:pb-28"
+      className="relative overflow-x-clip bg-[#f9f8f3] pt-24 pb-20 text-[#151314] md:pt-36 md:pb-28 [content-visibility:auto] [contain-intrinsic-size:auto_680px]"
     >
       {/* Subtle Curved Dotted Orbital Arc Decoration */}
       <svg

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import gsap from "gsap";
 import { ArrowDown, ArrowUp, Calendar } from "lucide-react";
 import { BreakthroughButton } from "./BreakthroughButton";
 import {
@@ -14,6 +13,9 @@ import {
   splitElementIntoMaskedLines,
 } from "@/lib/splitMaskedLines";
 
+type GsapInstance = typeof import("gsap").default;
+type GsapTimeline = ReturnType<GsapInstance["timeline"]>;
+
 interface TestimonialsSectionProps {
   onOpenDiscovery: () => void;
 }
@@ -24,13 +26,22 @@ export function TestimonialsSection({
   const [activeSlide, setActiveSlide] = useState(0);
   const activeIndexRef = useRef(0);
   const isAnimatingRef = useRef(false);
+  const isInitializedRef = useRef(false);
   const isHoveredRef = useRef(false);
   const isVisibleRef = useRef(false);
   const sectionRef = useRef<HTMLElement>(null);
+  const gsapRef = useRef<GsapInstance | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const activeTlRef = useRef<gsap.core.Timeline | null>(null);
+  const activeTlRef = useRef<GsapTimeline | null>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const linesMapRef = useRef<HTMLElement[][]>([]);
+
+  const getGsap = useCallback(async () => {
+    if (!gsapRef.current) {
+      gsapRef.current = (await import("gsap")).default;
+    }
+    return gsapRef.current;
+  }, []);
 
   const getSlideParts = (idx: number) => {
     const item = slideRefs.current[idx];
@@ -43,139 +54,156 @@ export function TestimonialsSection({
     };
   };
 
-  const applyInstantStates = useCallback((currentIdx: number) => {
-    slideRefs.current.forEach((item, idx) => {
-      if (!item) return;
-      const splitEls = Array.from(
-        item.querySelectorAll<HTMLElement>("[data-bt-split-lines]")
-      );
-      const allLines = splitEls.flatMap((el) => splitElementIntoMaskedLines(el));
-      linesMapRef.current[idx] = allLines;
+  const applyInstantStates = useCallback(
+    async (currentIdx: number) => {
+      const gsap = await getGsap();
+      isInitializedRef.current = true;
+      slideRefs.current.forEach((item, idx) => {
+        if (!item) return;
+        const splitEls = Array.from(
+          item.querySelectorAll<HTMLElement>("[data-bt-split-lines]")
+        );
+        const allLines = splitEls.flatMap((el) =>
+          splitElementIntoMaskedLines(el)
+        );
+        linesMapRef.current[idx] = allLines;
 
-      const isActive = idx === currentIdx;
-      const img = item.querySelector<HTMLElement>("[data-bt-t-img]");
-      const labels = Array.from(
-        item.querySelectorAll<HTMLElement>("[data-bt-t-label]")
-      );
+        const isActive = idx === currentIdx;
+        const img = item.querySelector<HTMLElement>("[data-bt-t-img]");
+        const labels = Array.from(
+          item.querySelectorAll<HTMLElement>("[data-bt-t-label]")
+        );
 
-      gsap.set(item, {
-        autoAlpha: isActive ? 1 : 0,
-        pointerEvents: isActive ? "auto" : "none",
-      });
-      gsap.set(allLines, { yPercent: isActive ? 0 : 110 });
-      if (img) {
-        gsap.set(img, {
-          clipPath: isActive ? "circle(50% at 50% 50%)" : "circle(0% at 50% 50%)",
+        gsap.set(item, {
+          autoAlpha: isActive ? 1 : 0,
+          pointerEvents: isActive ? "auto" : "none",
         });
+        gsap.set(allLines, { yPercent: isActive ? 0 : 110 });
+        if (img) {
+          gsap.set(img, {
+            clipPath: isActive
+              ? "circle(50% at 50% 50%)"
+              : "circle(0% at 50% 50%)",
+          });
+        }
+        if (labels.length) {
+          gsap.set(labels, { autoAlpha: isActive ? 1 : 0 });
+        }
+      });
+    },
+    [getGsap]
+  );
+
+  const goToSlide = useCallback(
+    async (targetIdx: number) => {
+      const currentIdx = activeIndexRef.current;
+      if (isAnimatingRef.current || targetIdx === currentIdx) return;
+
+      const gsap = await getGsap();
+      if (!isInitializedRef.current) {
+        await applyInstantStates(currentIdx);
       }
-      if (labels.length) {
-        gsap.set(labels, { autoAlpha: isActive ? 1 : 0 });
-      }
-    });
-  }, []);
 
-  const goToSlide = useCallback((targetIdx: number) => {
-    const currentIdx = activeIndexRef.current;
-    if (isAnimatingRef.current || targetIdx === currentIdx) return;
+      const outgoing = getSlideParts(currentIdx);
+      const incoming = getSlideParts(targetIdx);
+      if (!outgoing || !incoming) return;
 
-    const outgoing = getSlideParts(currentIdx);
-    const incoming = getSlideParts(targetIdx);
-    if (!outgoing || !incoming) return;
-
-    if (prefersReducedMotion()) {
-      activeIndexRef.current = targetIdx;
-      setActiveSlide(targetIdx);
-      applyInstantStates(targetIdx);
-      return;
-    }
-
-    isAnimatingRef.current = true;
-    setActiveSlide(targetIdx);
-
-    // Prepare incoming slide off-mask below + collapsed circular avatar
-    gsap.set(incoming.item, { autoAlpha: 1, pointerEvents: "auto" });
-    gsap.set(incoming.lines, { yPercent: 110 });
-    if (incoming.image) {
-      gsap.set(incoming.image, { clipPath: "circle(0% at 50% 50%)" });
-    }
-    if (outgoing.image) {
-      gsap.set(outgoing.image, { clipPath: "circle(50% at 50% 50%)" });
-    }
-    if (incoming.labels.length) {
-      gsap.set(incoming.labels, { autoAlpha: 0 });
-    }
-    if (outgoing.labels.length) {
-      gsap.set(outgoing.labels, { autoAlpha: 1 });
-    }
-
-    activeTlRef.current?.kill();
-    const tl = gsap.timeline({
-      onComplete: () => {
+      if (prefersReducedMotion()) {
         activeIndexRef.current = targetIdx;
-        isAnimatingRef.current = false;
-        activeTlRef.current = null;
-      },
-    });
-    activeTlRef.current = tl;
+        setActiveSlide(targetIdx);
+        await applyInstantStates(targetIdx);
+        return;
+      }
 
-    // Outgoing badges fade out + lines mask-slide UP (-110%) + avatar iris collapses to 0%
-    if (outgoing.labels.length) {
-      tl.to(outgoing.labels, { autoAlpha: 0, duration: 0.25, ease: "power2.out" }, 0);
-    }
-    tl.to(
-      outgoing.lines,
-      {
-        yPercent: -110,
-        duration: 0.6,
-        ease: "power4.inOut",
-        stagger: { amount: 0.25 },
-      },
-      0
-    );
-    if (outgoing.image) {
+      isAnimatingRef.current = true;
+      setActiveSlide(targetIdx);
+
+      // Prepare incoming slide off-mask below + collapsed circular avatar
+      gsap.set(incoming.item, { autoAlpha: 1, pointerEvents: "auto" });
+      gsap.set(incoming.lines, { yPercent: 110 });
+      if (incoming.image) {
+        gsap.set(incoming.image, { clipPath: "circle(0% at 50% 50%)" });
+      }
+      if (outgoing.image) {
+        gsap.set(outgoing.image, { clipPath: "circle(50% at 50% 50%)" });
+      }
+      if (incoming.labels.length) {
+        gsap.set(incoming.labels, { autoAlpha: 0 });
+      }
+      if (outgoing.labels.length) {
+        gsap.set(outgoing.labels, { autoAlpha: 1 });
+      }
+
+      activeTlRef.current?.kill();
+      const tl = gsap.timeline({
+        onComplete: () => {
+          activeIndexRef.current = targetIdx;
+          isAnimatingRef.current = false;
+          activeTlRef.current = null;
+        },
+      });
+      activeTlRef.current = tl;
+
+      // Outgoing badges fade out + lines mask-slide UP (-110%) + avatar iris collapses to 0%
+      if (outgoing.labels.length) {
+        tl.to(outgoing.labels, { autoAlpha: 0, duration: 0.25, ease: "power2.out" }, 0);
+      }
       tl.to(
-        outgoing.image,
+        outgoing.lines,
         {
-          clipPath: "circle(0% at 50% 50%)",
+          yPercent: -110,
           duration: 0.6,
           ease: "power4.inOut",
+          stagger: { amount: 0.25 },
         },
         0
       );
-    }
+      if (outgoing.image) {
+        tl.to(
+          outgoing.image,
+          {
+            clipPath: "circle(0% at 50% 50%)",
+            duration: 0.6,
+            ease: "power4.inOut",
+          },
+          0
+        );
+      }
 
-    // Incoming lines rise smoothly from below (110% -> 0%) + avatar iris opens (0% -> 50%) + badges fade in
-    tl.to(
-      incoming.lines,
-      {
-        yPercent: 0,
-        duration: 0.7,
-        ease: "power4.inOut",
-        stagger: { amount: 0.4 },
-      },
-      ">-=0.3"
-    );
-    if (incoming.image) {
+      // Incoming lines rise smoothly from below (110% -> 0%) + avatar iris opens (0% -> 50%) + badges fade in
       tl.to(
-        incoming.image,
+        incoming.lines,
         {
-          clipPath: "circle(50% at 50% 50%)",
-          duration: 0.75,
+          yPercent: 0,
+          duration: 0.7,
           ease: "power4.inOut",
+          stagger: { amount: 0.4 },
         },
-        "<"
+        ">-=0.3"
       );
-    }
-    if (incoming.labels.length) {
-      tl.to(
-        incoming.labels,
-        { autoAlpha: 1, duration: 0.25, ease: "power2.inOut" },
-        0.5
-      );
-    }
+      if (incoming.image) {
+        tl.to(
+          incoming.image,
+          {
+            clipPath: "circle(50% at 50% 50%)",
+            duration: 0.75,
+            ease: "power4.inOut",
+          },
+          "<"
+        );
+      }
+      if (incoming.labels.length) {
+        tl.to(
+          incoming.labels,
+          { autoAlpha: 1, duration: 0.25, ease: "power2.inOut" },
+          0.5
+        );
+      }
 
-    tl.set(outgoing.item, { autoAlpha: 0, pointerEvents: "none" }, ">");
-  }, [applyInstantStates]);
+      tl.set(outgoing.item, { autoAlpha: 0, pointerEvents: "none" }, ">");
+    },
+    [applyInstantStates, getGsap]
+  );
 
   const restartAutoPlay = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
@@ -188,53 +216,69 @@ export function TestimonialsSection({
         !isAnimatingRef.current
       ) {
         const next = (activeIndexRef.current + 1) % TESTIMONIAL_SLIDES.length;
-        goToSlide(next);
+        void goToSlide(next);
       }
     }, 5500);
   }, [goToSlide]);
 
   useEffect(() => {
-    // Wait for fonts to load so wrapped line splits match final metrics
+    const sectionEl = sectionRef.current;
+    if (!sectionEl) return;
+
     let cancelled = false;
     const init = () => {
-      if (cancelled) return;
-      applyInstantStates(activeIndexRef.current);
+      if (cancelled || isInitializedRef.current) return;
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (!cancelled && !isInitializedRef.current) {
+            void applyInstantStates(activeIndexRef.current);
+          }
+        });
+      } else {
+        void applyInstantStates(activeIndexRef.current);
+      }
     };
 
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(init);
-    } else {
-      init();
-    }
+    const nearIo = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          nearIo.disconnect();
+          init();
+        }
+      },
+      { rootMargin: "350px 0px" }
+    );
+    nearIo.observe(sectionEl);
+
+    const visIo = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = Boolean(entry?.isIntersecting);
+      },
+      { threshold: 0.1 }
+    );
+    visIo.observe(sectionEl);
 
     let lastWidth = window.innerWidth;
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     const onResize = () => {
-      if (window.innerWidth === lastWidth) return;
+      if (!isInitializedRef.current || window.innerWidth === lastWidth) return;
       lastWidth = window.innerWidth;
       if (resizeTimer) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         activeTlRef.current?.kill();
         activeTlRef.current = null;
         isAnimatingRef.current = false;
-        applyInstantStates(activeIndexRef.current);
+        void applyInstantStates(activeIndexRef.current);
       }, 150);
     };
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        isVisibleRef.current = Boolean(entry?.isIntersecting);
-      },
-      { threshold: 0.1 }
-    );
-    if (sectionRef.current) io.observe(sectionRef.current);
 
     window.addEventListener("resize", onResize);
     restartAutoPlay();
 
     return () => {
       cancelled = true;
-      io.disconnect();
+      nearIo.disconnect();
+      visIo.disconnect();
       activeTlRef.current?.kill();
       activeTlRef.current = null;
       window.removeEventListener("resize", onResize);
@@ -247,18 +291,18 @@ export function TestimonialsSection({
     const prev =
       (activeIndexRef.current - 1 + TESTIMONIAL_SLIDES.length) %
       TESTIMONIAL_SLIDES.length;
-    goToSlide(prev);
+    void goToSlide(prev);
     restartAutoPlay();
   };
 
   const handleNext = () => {
     const next = (activeIndexRef.current + 1) % TESTIMONIAL_SLIDES.length;
-    goToSlide(next);
+    void goToSlide(next);
     restartAutoPlay();
   };
 
   const handleDotClick = (idx: number) => {
-    goToSlide(idx);
+    void goToSlide(idx);
     restartAutoPlay();
   };
 
@@ -267,14 +311,15 @@ export function TestimonialsSection({
       id="testimonials"
       ref={sectionRef}
       data-theme="light"
-      className="relative overflow-hidden bg-[#f9f8f3] py-24 text-[#151314] md:py-32"
+      className="relative overflow-hidden bg-[#f9f8f3] py-24 text-[#151314] md:py-32 [content-visibility:auto] [contain-intrinsic-size:auto_860px]"
     >
-      {/* Subtle Warm Ambient Coral Glow behind Cards */}
+      {/* Subtle Warm Ambient Coral Glow behind Cards (pure radial gradient, zero blur filter cost) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-20 blur-[140px]"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[640px] w-[860px] -translate-x-1/2 -translate-y-1/2 rounded-full"
         style={{
-          background: "radial-gradient(circle, #FF8B77 0%, transparent 72%)",
+          background:
+            "radial-gradient(circle, rgba(255,139,119,0.22) 0%, rgba(255,139,119,0.08) 40%, transparent 72%)",
         }}
       />
 

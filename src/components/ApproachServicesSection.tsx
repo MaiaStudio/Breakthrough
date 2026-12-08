@@ -1,14 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { APPROACH_HEADER, SERVICE_PILLARS } from "@/data/breakthrough";
 import { prefersReducedMotion } from "@/lib/splitMaskedLines";
 import { DiscoverWireframeSvg, GrowChartSvg } from "./icons";
 import { BreakthroughButton } from "./BreakthroughButton";
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface ApproachServicesSectionProps {
   onOpenDiscovery: (pillar?: string) => void;
@@ -17,114 +13,148 @@ interface ApproachServicesSectionProps {
 export function ApproachServicesSection({
   onOpenDiscovery,
 }: ApproachServicesSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const motionRefs = useRef<(HTMLDivElement | null)[]>([]);
   const bounceRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
+    const sectionEl = sectionRef.current;
+    if (!sectionEl) return;
 
-    const activeBounces = new Set<gsap.core.Timeline>();
+    let cancelled = false;
+    let initialized = false;
+    let cleanup: (() => void) | undefined;
 
-    const triggerSpringBounce = (el: HTMLDivElement | null) => {
-      if (!el) return;
-      const w = el.offsetWidth || 440;
-      const h = el.offsetHeight || 580;
-      const impulse = 24;
-      const scaleX = (w + impulse) / w;
-      const scaleY = (h - impulse * 0.34) / h;
+    const initGsap = async () => {
+      if (initialized || cancelled) return;
+      initialized = true;
 
-      gsap.killTweensOf(el);
-      const tl = gsap
-        .timeline({
-          onComplete: () => {
-            activeBounces.delete(tl);
-          },
-        })
-        .to(el, {
-          scaleX,
-          scaleY,
-          duration: 0.1,
-          ease: "power1.out",
-        })
-        .to(el, {
-          scaleX: 1,
-          scaleY: 1,
-          duration: 1.0,
-          ease: "elastic.out(1, 0.3)",
-        });
-      activeBounces.add(tl);
-    };
+      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (cancelled) return;
 
-    const mm = gsap.matchMedia();
+      gsap.registerPlugin(ScrollTrigger);
 
-    const setupStackAnimations = (isDesktop: boolean) => {
-      const slots = slotRefs.current.filter(Boolean) as HTMLDivElement[];
-      if (slots.length < 3) return;
+      const activeBounces = new Set<gsap.core.Timeline>();
 
-      const stickyTop = parseFloat(getComputedStyle(slots[0]).top) || 104;
-      const getSpreadX = () =>
-        isDesktop
-          ? Math.min(370, Math.max(255, window.innerWidth * 0.255))
-          : 0;
+      const triggerSpringBounce = (el: HTMLDivElement | null) => {
+        if (!el) return;
+        const w = el.offsetWidth || 440;
+        const h = el.offsetHeight || 580;
+        const impulse = 24;
+        const scaleX = (w + impulse) / w;
+        const scaleY = (h - impulse * 0.34) / h;
 
-      const targets = isDesktop
-        ? [
-            { x: () => -getSpreadX(), y: 0, rotate: -3.8 },
-            { x: () => 0, y: -10, rotate: 1.6 },
-            { x: () => getSpreadX(), y: 12, rotate: 4.2 },
-          ]
-        : [
-            { x: () => 0, y: 0, rotate: -2.2 },
-            { x: () => 0, y: 8, rotate: 1.5 },
-            { x: () => 0, y: 16, rotate: 2.6 },
-          ];
+        gsap.killTweensOf(el);
+        const tl = gsap
+          .timeline({
+            onComplete: () => {
+              activeBounces.delete(tl);
+            },
+          })
+          .to(el, {
+            scaleX,
+            scaleY,
+            duration: 0.1,
+            ease: "power1.out",
+          })
+          .to(el, {
+            scaleX: 1,
+            scaleY: 1,
+            duration: 1.0,
+            ease: "elastic.out(1, 0.3)",
+          });
+        activeBounces.add(tl);
+      };
 
-      slots.forEach((slot, idx) => {
-        const motionEl = motionRefs.current[idx];
-        const bounceEl = bounceRefs.current[idx];
-        if (!motionEl || !bounceEl) return;
+      const mm = gsap.matchMedia();
 
-        // Every card starts centered & upright (x: 0, y: 0, rotate: 0)
-        gsap.set(motionEl, { x: 0, y: 0, rotate: 0 });
-        gsap.set(bounceEl, { scaleX: 1, scaleY: 1 });
+      const setupStackAnimations = (isDesktop: boolean) => {
+        const slots = slotRefs.current.filter(Boolean) as HTMLDivElement[];
+        if (slots.length < 3) return;
 
-        // Scroll-synced glide from center to its final tilted fan position as it reaches its sticky lock point
-        gsap.to(motionEl, {
-          x: targets[idx].x,
-          y: targets[idx].y,
-          rotate: targets[idx].rotate,
-          ease: "power1.in",
-          scrollTrigger: {
+        const stickyTop = parseFloat(getComputedStyle(slots[0]).top) || 104;
+        const getSpreadX = () =>
+          isDesktop
+            ? Math.min(370, Math.max(255, window.innerWidth * 0.255))
+            : 0;
+
+        const targets = isDesktop
+          ? [
+              { x: () => -getSpreadX(), y: 0, rotate: -3.8 },
+              { x: () => 0, y: -10, rotate: 1.6 },
+              { x: () => getSpreadX(), y: 12, rotate: 4.2 },
+            ]
+          : [
+              { x: () => 0, y: 0, rotate: -2.2 },
+              { x: () => 0, y: 8, rotate: 1.5 },
+              { x: () => 0, y: 16, rotate: 2.6 },
+            ];
+
+        slots.forEach((slot, idx) => {
+          const motionEl = motionRefs.current[idx];
+          const bounceEl = bounceRefs.current[idx];
+          if (!motionEl || !bounceEl) return;
+
+          gsap.set(motionEl, { x: 0, y: 0, rotate: 0 });
+          gsap.set(bounceEl, { scaleX: 1, scaleY: 1 });
+
+          gsap.to(motionEl, {
+            x: targets[idx].x,
+            y: targets[idx].y,
+            rotate: targets[idx].rotate,
+            ease: "power1.in",
+            scrollTrigger: {
+              trigger: slot,
+              start: "top 78%",
+              end: `top-=${stickyTop} top`,
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          ScrollTrigger.create({
             trigger: slot,
-            start: "top 78%",
-            end: `top-=${stickyTop} top`,
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
+            start: `top-=${stickyTop} top`,
+            onEnter: () => triggerSpringBounce(bounceEl),
+          });
         });
+      };
 
-        // Elastic squash-and-stretch spring pulse the exact moment the card locks into its sticky position
-        ScrollTrigger.create({
-          trigger: slot,
-          start: `top-=${stickyTop} top`,
-          onEnter: () => triggerSpringBounce(bounceEl),
-        });
+      mm.add("(min-width: 1024px)", () => {
+        setupStackAnimations(true);
       });
+
+      mm.add("(max-width: 1023px)", () => {
+        setupStackAnimations(false);
+      });
+
+      cleanup = () => {
+        activeBounces.forEach((tl) => tl.kill());
+        activeBounces.clear();
+        mm.revert();
+      };
     };
 
-    mm.add("(min-width: 1024px)", () => {
-      setupStackAnimations(true);
-    });
-
-    mm.add("(max-width: 1023px)", () => {
-      setupStackAnimations(false);
-    });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          io.disconnect();
+          initGsap();
+        }
+      },
+      { rootMargin: "500px 0px" }
+    );
+    io.observe(sectionEl);
 
     return () => {
-      activeBounces.forEach((tl) => tl.kill());
-      activeBounces.clear();
-      mm.revert();
+      cancelled = true;
+      io.disconnect();
+      cleanup?.();
     };
   }, []);
 
@@ -133,6 +163,7 @@ export function ApproachServicesSection({
   return (
     <section
       id="services"
+      ref={sectionRef}
       data-theme="dark"
       className="relative bg-black pt-24 pb-28 text-white md:pt-36 md:pb-36"
     >
