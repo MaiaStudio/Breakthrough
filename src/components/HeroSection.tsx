@@ -42,48 +42,17 @@ export function HeroSection({ onOpenDiscovery }: HeroSectionProps) {
       data-theme="light"
       className="relative min-h-[100svh] overflow-hidden bg-[#f9f8f3] text-[#151314]"
     >
-      {/* Instant 0ms Sumi-e Mountain Ridges + Coral Sun Backdrop (zero JS/WebGL cost on initial paint) */}
-      <svg
+      {/* Static high-fidelity preview of the exact InkRidges scene (covered seamlessly once WebGL loads) */}
+      <img
+        src="/images/hero-ink-ridges-preview.jpg"
+        alt=""
         aria-hidden="true"
-        viewBox="0 0 1440 900"
-        preserveAspectRatio="xMidYMid slice"
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-      >
-        <defs>
-          <linearGradient id="bt-hero-ink-far" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#242224" stopOpacity="0.20" />
-            <stop offset="100%" stopColor="#242224" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id="bt-hero-ink-mid" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#242224" stopOpacity="0.34" />
-            <stop offset="100%" stopColor="#242224" stopOpacity="0.02" />
-          </linearGradient>
-          <linearGradient id="bt-hero-ink-near" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#242224" stopOpacity="0.52" />
-            <stop offset="100%" stopColor="#242224" stopOpacity="0.05" />
-          </linearGradient>
-          <radialGradient id="bt-hero-sun-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#e86852" stopOpacity="0.88" />
-            <stop offset="68%" stopColor="#e86852" stopOpacity="0.62" />
-            <stop offset="100%" stopColor="#e86852" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <circle cx="1152" cy="234" r="78" fill="url(#bt-hero-sun-glow)" />
-        <path
-          d="M0 360 Q220 290 460 345 T960 315 T1440 355 L1440 900 L0 900 Z"
-          fill="url(#bt-hero-ink-far)"
-        />
-        <path
-          d="M0 470 Q260 390 540 455 T1040 410 T1440 465 L1440 900 L0 900 Z"
-          fill="url(#bt-hero-ink-mid)"
-        />
-        <path
-          d="M0 600 Q310 510 640 585 T1160 520 T1440 590 L1440 900 L0 900 Z"
-          fill="url(#bt-hero-ink-near)"
-        />
-      </svg>
+        fetchPriority="high"
+        decoding="sync"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center"
+      />
 
-      {/* Interactive WebGL2 InkRidges Layer (dynamically loaded on first user interaction) */}
+      {/* Interactive WebGL2 InkRidges Layer (dynamically loaded on first user interaction, covers static preview) */}
       {mountWebGL && (
         <div className="pointer-events-none absolute inset-0 z-0">
           <InkRidges
@@ -93,7 +62,7 @@ export function HeroSection({ onOpenDiscovery }: HeroSectionProps) {
             mist={0.68}
             drift={0.05}
             parallax={0.03}
-            paintIn={1400}
+            paintIn={0}
             sun={true}
             sunPosition={HERO_SUN_POSITION}
             sunSize={0.075}
@@ -108,7 +77,7 @@ export function HeroSection({ onOpenDiscovery }: HeroSectionProps) {
             birdsEvery={14}
             dprCap={1.25}
             label="Sumi-e ink mountain ridges with drifting mist and rising sun"
-            className="h-full w-full bg-[#f9f8f3] text-[#151314]"
+            className="h-full w-full text-[#151314]"
           />
         </div>
       )}

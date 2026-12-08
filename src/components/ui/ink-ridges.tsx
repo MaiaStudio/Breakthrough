@@ -806,13 +806,13 @@ export default function InkRidges({
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(frame)
     }
+    let drawn = false
     const gl = new RidgesGL(canvas, kick)
     if (!gl.ok) {
       setGlOk(false)
       root.style.setProperty('--ink-ridges-paint', '1')
       return () => gl.dispose()
     }
-    setGlOk(true)
     theme()
 
     function frame(now: number) {
@@ -876,6 +876,10 @@ export default function InkRidges({
         sunGrow: sunBloom(p),
         drop,
       })
+      if (!drawn) {
+        drawn = true
+        setGlOk(true)
+      }
       if (p !== lastPaintVar) {
         lastPaintVar = p
         root!.style.setProperty('--ink-ridges-paint', String(p))
@@ -914,8 +918,9 @@ export default function InkRidges({
 
     const onPointer = (e: PointerEvent) => {
       const o = opts.current
-      if (reducedMq.matches || o.parallax <= 0 || e.pointerType === 'touch') return
+      if (!visible || reducedMq.matches || o.parallax <= 0 || e.pointerType === 'touch') return
       const r = root.getBoundingClientRect()
+      if (!r.width || !r.height) return
       ptr.tx = ((e.clientX - r.left) / r.width - 0.5) * o.parallax
       ptr.ty = -((e.clientY - r.top) / r.height - 0.5) * o.parallax
       kick()
@@ -925,8 +930,8 @@ export default function InkRidges({
       ptr.ty = 0
       kick()
     }
-    root.addEventListener('pointermove', onPointer)
-    root.addEventListener('pointerleave', onLeave)
+    window.addEventListener('pointermove', onPointer, { passive: true })
+    document.documentElement.addEventListener('pointerleave', onLeave)
 
     // scroll depth: redraw on scroll while the frame is on screen
     const onScroll = () => {
@@ -966,8 +971,8 @@ export default function InkRidges({
       resize.disconnect()
       io.disconnect()
       mo.disconnect()
-      root.removeEventListener('pointermove', onPointer)
-      root.removeEventListener('pointerleave', onLeave)
+      window.removeEventListener('pointermove', onPointer)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('visibilitychange', onVisibility)
       reducedMq.removeEventListener('change', onVisibility)
@@ -996,59 +1001,13 @@ export default function InkRidges({
 
   return (
     <div ref={rootRef} data-ink-ridges="" className={cn('relative isolate overflow-hidden', className)}>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 900"
-        preserveAspectRatio="xMidYMid slice"
-        className="pointer-events-none absolute inset-0 h-full w-full"
-      >
-        <defs>
-          <linearGradient id="bt-ink-far" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={inkColor || '#242224'} stopOpacity="0.20" />
-            <stop offset="100%" stopColor={inkColor || '#242224'} stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id="bt-ink-mid" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={inkColor || '#242224'} stopOpacity="0.34" />
-            <stop offset="100%" stopColor={inkColor || '#242224'} stopOpacity="0.02" />
-          </linearGradient>
-          <linearGradient id="bt-ink-near" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={inkColor || '#242224'} stopOpacity="0.52" />
-            <stop offset="100%" stopColor={inkColor || '#242224'} stopOpacity="0.05" />
-          </linearGradient>
-          <radialGradient id="bt-sun-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={sunColor || '#e86852'} stopOpacity="0.88" />
-            <stop offset="68%" stopColor={sunColor || '#e86852'} stopOpacity="0.62" />
-            <stop offset="100%" stopColor={sunColor || '#e86852'} stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        {sun ? (
-          <circle
-            cx={Math.round(sunPosition[0] * 1440)}
-            cy={Math.round((1 - sunPosition[1]) * 900)}
-            r={Math.round(sunSize * 900 * 1.15)}
-            fill="url(#bt-sun-glow)"
-          />
-        ) : null}
-        <path
-          d="M0 360 Q220 290 460 345 T960 315 T1440 355 L1440 900 L0 900 Z"
-          fill="url(#bt-ink-far)"
-        />
-        <path
-          d="M0 470 Q260 390 540 455 T1040 410 T1440 465 L1440 900 L0 900 Z"
-          fill="url(#bt-ink-mid)"
-        />
-        <path
-          d="M0 600 Q310 510 640 585 T1160 520 T1440 590 L1440 900 L0 900 Z"
-          fill="url(#bt-ink-near)"
-        />
-      </svg>
       <canvas
         ref={canvasRef}
         role={label ? 'img' : undefined}
         aria-label={label}
         aria-hidden={label ? undefined : true}
         className={cn(
-          'absolute inset-0 block h-full w-full transition-opacity duration-700',
+          'absolute inset-0 block h-full w-full transition-opacity duration-500',
           glOk ? 'opacity-100' : 'opacity-0 pointer-events-none'
         )}
       />
