@@ -31,9 +31,6 @@ export function BreakthroughHeader({
 
   useEffect(() => {
     let rafId = 0;
-    const themedSections = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-theme]")
-    );
 
     const updateHeaderState = () => {
       rafId = 0;
@@ -41,6 +38,7 @@ export function BreakthroughHeader({
       setScrolled(y > 140);
 
       // Detect whether a light section sits beneath the top-left logo (y = 48px)
+      const themedSections = document.querySelectorAll<HTMLElement>("[data-theme]");
       let light = false;
       for (const sec of themedSections) {
         const rect = sec.getBoundingClientRect();
@@ -79,18 +77,26 @@ export function BreakthroughHeader({
 
   const handleNavClick = (href: string) => {
     setMenuOpen(false);
-    if (href === "#contact") {
-      window.scrollTo({
-        top: document.documentElement.scrollHeight,
-        behavior: "smooth",
-      });
-      return;
-    }
-    if (href.startsWith("#")) {
-      const target = document.querySelector(href);
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth" });
+    const scrollToTarget = () => {
+      if (href === "#contact") {
+        window.scrollTo({
+          top: document.documentElement.scrollHeight,
+          behavior: "smooth",
+        });
+        return true;
       }
+      if (href.startsWith("#")) {
+        const target = document.querySelector(href);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth" });
+          return true;
+        }
+      }
+      return false;
+    };
+
+    if (!scrollToTarget()) {
+      setTimeout(scrollToTarget, 180);
     }
   };
 

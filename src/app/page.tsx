@@ -1,41 +1,20 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { BreakthroughHeader } from "@/components/BreakthroughHeader";
 import { HeroSection } from "@/components/HeroSection";
 import { ClientLogoMarquee } from "@/components/ClientLogoMarquee";
 
-const AboutIntroSection = dynamic(() =>
-  import("@/components/AboutIntroSection").then((m) => m.AboutIntroSection)
+const BelowFoldSections = dynamic(
+  () =>
+    import("@/components/BelowFoldSections").then(
+      (mod) => mod.BelowFoldSections
+    ),
+  { ssr: false }
 );
-const ShowcaseCollageSection = dynamic(() =>
-  import("@/components/ShowcaseCollageSection").then(
-    (m) => m.ShowcaseCollageSection
-  )
-);
-const CasesSection = dynamic(() =>
-  import("@/components/CasesSection").then((m) => m.CasesSection)
-);
-const ApproachServicesSection = dynamic(() =>
-  import("@/components/ApproachServicesSection").then(
-    (m) => m.ApproachServicesSection
-  )
-);
-const TestimonialsSection = dynamic(() =>
-  import("@/components/TestimonialsSection").then(
-    (m) => m.TestimonialsSection
-  )
-);
-const InsightsSection = dynamic(() =>
-  import("@/components/InsightsSection").then((m) => m.InsightsSection)
-);
-const ClosingFooterSection = dynamic(() =>
-  import("@/components/ClosingFooterSection").then(
-    (m) => m.ClosingFooterSection
-  )
-);
+
 const DiscoveryCallModal = dynamic(
   () =>
     import("@/components/DiscoveryCallModal").then(
@@ -50,6 +29,30 @@ export default function HomePage() {
   const [discoveryPillar, setDiscoveryPillar] = useState<string | undefined>(
     undefined
   );
+  const [showBelowFold, setShowBelowFold] = useState(false);
+
+  useEffect(() => {
+    if (showBelowFold) return;
+    if (window.location.hash && window.location.hash !== "#hero") {
+      setShowBelowFold(true);
+      return;
+    }
+    const wake = () => setShowBelowFold(true);
+    window.addEventListener("pointermove", wake, { passive: true, once: true });
+    window.addEventListener("wheel", wake, { passive: true, once: true });
+    window.addEventListener("touchstart", wake, { passive: true, once: true });
+    window.addEventListener("scroll", wake, { passive: true, once: true });
+    window.addEventListener("keydown", wake, { passive: true, once: true });
+    window.addEventListener("click", wake, { passive: true, once: true });
+    return () => {
+      window.removeEventListener("pointermove", wake);
+      window.removeEventListener("wheel", wake);
+      window.removeEventListener("touchstart", wake);
+      window.removeEventListener("scroll", wake);
+      window.removeEventListener("keydown", wake);
+      window.removeEventListener("click", wake);
+    };
+  }, [showBelowFold]);
 
   const openDiscovery = (pillar?: string) => {
     setDiscoveryPillar(pillar);
@@ -62,19 +65,16 @@ export default function HomePage() {
       <SmoothScroll />
       <BreakthroughHeader onOpenDiscovery={() => openDiscovery()} />
 
-      <main className="relative z-10 bg-[#f9f8f3] shadow-[0_24px_64px_rgba(21,19,20,0.14)]">
-        <HeroSection onOpenDiscovery={() => openDiscovery()} />
-        <ClientLogoMarquee />
-        <AboutIntroSection onOpenDiscovery={() => openDiscovery()} />
-        <ShowcaseCollageSection />
-        <CasesSection onOpenDiscovery={() => openDiscovery()} />
-        <ApproachServicesSection onOpenDiscovery={openDiscovery} />
-        <TestimonialsSection onOpenDiscovery={() => openDiscovery()} />
-        <InsightsSection />
-      </main>
+      <main>
+        <div className="relative z-10 bg-[#f9f8f3]">
+          <HeroSection onOpenDiscovery={() => openDiscovery()} />
+          <ClientLogoMarquee />
+        </div>
 
-      <ClosingFooterSection onOpenDiscovery={() => openDiscovery()} />
-      <div id="contact" className="h-px w-full bg-[#f9f8f3]" aria-hidden="true" />
+        {showBelowFold && (
+          <BelowFoldSections onOpenDiscovery={openDiscovery} />
+        )}
+      </main>
 
       {hasOpenedDiscovery && (
         <DiscoveryCallModal
