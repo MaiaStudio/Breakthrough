@@ -16,6 +16,18 @@ export function BreakthroughHeader({
   const [scrolled, setScrolled] = useState(false);
   const [isLightSurface, setIsLightSurface] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [drawerMounted, setDrawerMounted] = useState(false);
+
+  const toggleMenu = () => {
+    if (!menuOpen && !drawerMounted) {
+      setDrawerMounted(true);
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => setMenuOpen(true));
+      });
+      return;
+    }
+    setMenuOpen((prev) => !prev);
+  };
 
   useEffect(() => {
     let rafId = 0;
@@ -161,7 +173,7 @@ export function BreakthroughHeader({
       {/* Floating Circular Menu / Close Button — always above the fullscreen drawer (z-[65] > z-[55]) */}
       <button
         type="button"
-        onClick={() => setMenuOpen((prev) => !prev)}
+        onClick={toggleMenu}
         aria-label={menuOpen ? "Close menu" : "Open navigation menu"}
         aria-expanded={menuOpen}
         className={`fixed right-6 top-5 md:right-10 md:top-6 z-[65] flex h-13 w-13 md:h-14 md:w-14 cursor-pointer items-center justify-center rounded-full border transition-all duration-300 ${
@@ -182,16 +194,17 @@ export function BreakthroughHeader({
         )}
       </button>
 
-      {/* Fullscreen Scaling Navigation Drawer */}
-      <div
-        aria-hidden={!menuOpen}
-        inert={!menuOpen ? true : undefined}
-        className={`fixed inset-0 z-[55] bg-[#08080a]/97 transition-all duration-500 ${
-          menuOpen
-            ? "opacity-100 pointer-events-auto backdrop-blur-xl"
-            : "opacity-0 pointer-events-none"
-        }`}
-      >
+      {/* Fullscreen Scaling Navigation Drawer (lazily mounted on first open to keep initial DOM minimal) */}
+      {drawerMounted && (
+        <div
+          aria-hidden={!menuOpen}
+          inert={!menuOpen ? true : undefined}
+          className={`fixed inset-0 z-[55] bg-[#08080a]/97 transition-all duration-500 ${
+            menuOpen
+              ? "opacity-100 pointer-events-auto backdrop-blur-xl"
+              : "opacity-0 pointer-events-none"
+          }`}
+        >
         <div className="mx-auto flex h-full max-w-[1440px] flex-col justify-between px-6 pb-10 pt-28 md:px-10 md:pt-32">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7 flex flex-col gap-3">
@@ -289,7 +302,8 @@ export function BreakthroughHeader({
             </div>
           </div>
         </div>
-      </div>
+        </div>
+      )}
     </>
   );
 }

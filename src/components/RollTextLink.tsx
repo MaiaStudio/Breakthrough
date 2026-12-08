@@ -1,6 +1,29 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+
+let pointerActivated = false;
+const listeners = new Set<() => void>();
+let bound = false;
+
+function subscribePointer(cb: () => void) {
+  if (pointerActivated) return () => {};
+  listeners.add(cb);
+  if (!bound && typeof window !== "undefined") {
+    bound = true;
+    const onPointer = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      pointerActivated = true;
+      window.removeEventListener("pointermove", onPointer);
+      listeners.forEach((fn) => fn());
+      listeners.clear();
+    };
+    window.addEventListener("pointermove", onPointer, { passive: true });
+  }
+  return () => {
+    listeners.delete(cb);
+  };
+}
 
 interface RollTextLinkProps
   extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -9,14 +32,33 @@ interface RollTextLinkProps
 
 /**
  * Staggered character-wave vertical roll link for footer navigation.
- * Groups characters by word so multi-word links wrap naturally while each
- * character rolls up -1.3em in a wave on hover, revealing the coral duplicate.
+ * Renders a lightweight single text node on initial load/mobile (avoiding 350+
+ * extra DOM spans during SSR & hydration) and upgrades seamlessly to the
+ * staggered character-wave hover roll on first desktop mouse movement.
  */
 export function RollTextLink({
   text,
   className = "",
   ...rest
 }: RollTextLinkProps) {
+  const [enhanced, setEnhanced] = useState(pointerActivated);
+
+  useEffect(() => {
+    if (enhanced) return;
+    return subscribePointer(() => setEnhanced(true));
+  }, [enhanced]);
+
+  if (!enhanced) {
+    return (
+      <a
+        {...rest}
+        className={`bt-roll-link hover:text-[#ff8b77] ${className}`}
+      >
+        {text}
+      </a>
+    );
+  }
+
   const words = text.split(" ");
   let runningIdx = 0;
 
