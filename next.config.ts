@@ -11,6 +11,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // served at maiacoelho.design/breakthrough (proxied by maiacoelho-portfolio); public asset paths carry the prefix too
+  basePath: "/breakthrough",
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {

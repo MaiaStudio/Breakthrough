@@ -277,7 +277,7 @@ export function ApproachServicesSection({
                   </div>
                   <div className="aspect-[16/10] w-full overflow-hidden">
                     <img
-                      src="/images/case-pharma-portal-ui.png"
+                      src="/breakthrough/images/case-pharma-portal-ui.png"
                       alt="Custom healthcare ecommerce portal built by Breakthrough"
                       loading="lazy"
                       decoding="async"

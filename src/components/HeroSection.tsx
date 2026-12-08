@@ -44,7 +44,7 @@ export function HeroSection({ onOpenDiscovery }: HeroSectionProps) {
     >
       {/* Static high-fidelity preview of the exact InkRidges scene (covered seamlessly once WebGL loads) */}
       <img
-        src="/images/hero-ink-ridges-preview.jpg"
+        src="/breakthrough/images/hero-ink-ridges-preview.jpg"
         alt=""
         aria-hidden="true"
         fetchPriority="high"

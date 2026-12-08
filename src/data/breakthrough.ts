@@ -44,26 +44,26 @@ export const HERO_CONTENT = {
 };
 
 export const CLIENT_LOGOS: ClientLogo[] = [
-  { name: "Google", src: "/logos/clients/google.webp", industry: "Technology" },
-  { name: "McDonald's", src: "/logos/clients/mcdonalds.webp", industry: "Food & Franchise" },
-  { name: "Syracuse University", src: "/logos/clients/syracuse-university.webp", industry: "Education" },
-  { name: "Stickley", src: "/logos/clients/stickley.webp", industry: "Manufacturing & Retail" },
-  { name: "Cornell University", src: "/logos/clients/cornell.webp", industry: "Education" },
-  { name: "NYU", src: "/logos/clients/nyu.webp", industry: "Education" },
-  { name: "National Grid", src: "/logos/clients/national-grid.webp", industry: "Utilities" },
-  { name: "Danaher", src: "/logos/clients/danaher.webp", industry: "Manufacturing" },
-  { name: "Taco Bell", src: "/logos/clients/taco-bell.webp", industry: "Food & Franchise" },
-  { name: "Hiscock Legal Aid", src: "/logos/clients/hiscock-legal.webp", industry: "Law & Non-Profit" },
-  { name: "Century", src: "/logos/clients/century.webp", industry: "Financial Services" },
-  { name: "Westfall Law", src: "/logos/clients/westfall.webp", industry: "Law Firm" },
-  { name: "Rockbridge", src: "/logos/clients/rockbridge.webp", industry: "Financial Advisors" },
-  { name: "Ritholtz Wealth", src: "/logos/clients/ritholtz.webp", industry: "Financial Advisors" },
-  { name: "Cushman & Wakefield", src: "/logos/clients/cushman-wakefield.webp", industry: "Commercial Real Estate" },
-  { name: "Rescue Mission", src: "/logos/clients/rescue-mission.webp", industry: "Non-Profit" },
-  { name: "WCNY", src: "/logos/clients/wcny.webp", industry: "TV, Radio & Media" },
-  { name: "Saab Sensis", src: "/logos/clients/saab-sensis.webp", industry: "Aerospace & Defense" },
-  { name: "JADAK", src: "/logos/clients/jadak.webp", industry: "Healthcare & Tech" },
-  { name: "Carie Boyd Pharmaceuticals", src: "/logos/clients/carie-boyd.webp", industry: "Healthcare & Pharma" },
+  { name: "Google", src: "/breakthrough/logos/clients/google.webp", industry: "Technology" },
+  { name: "McDonald's", src: "/breakthrough/logos/clients/mcdonalds.webp", industry: "Food & Franchise" },
+  { name: "Syracuse University", src: "/breakthrough/logos/clients/syracuse-university.webp", industry: "Education" },
+  { name: "Stickley", src: "/breakthrough/logos/clients/stickley.webp", industry: "Manufacturing & Retail" },
+  { name: "Cornell University", src: "/breakthrough/logos/clients/cornell.webp", industry: "Education" },
+  { name: "NYU", src: "/breakthrough/logos/clients/nyu.webp", industry: "Education" },
+  { name: "National Grid", src: "/breakthrough/logos/clients/national-grid.webp", industry: "Utilities" },
+  { name: "Danaher", src: "/breakthrough/logos/clients/danaher.webp", industry: "Manufacturing" },
+  { name: "Taco Bell", src: "/breakthrough/logos/clients/taco-bell.webp", industry: "Food & Franchise" },
+  { name: "Hiscock Legal Aid", src: "/breakthrough/logos/clients/hiscock-legal.webp", industry: "Law & Non-Profit" },
+  { name: "Century", src: "/breakthrough/logos/clients/century.webp", industry: "Financial Services" },
+  { name: "Westfall Law", src: "/breakthrough/logos/clients/westfall.webp", industry: "Law Firm" },
+  { name: "Rockbridge", src: "/breakthrough/logos/clients/rockbridge.webp", industry: "Financial Advisors" },
+  { name: "Ritholtz Wealth", src: "/breakthrough/logos/clients/ritholtz.webp", industry: "Financial Advisors" },
+  { name: "Cushman & Wakefield", src: "/breakthrough/logos/clients/cushman-wakefield.webp", industry: "Commercial Real Estate" },
+  { name: "Rescue Mission", src: "/breakthrough/logos/clients/rescue-mission.webp", industry: "Non-Profit" },
+  { name: "WCNY", src: "/breakthrough/logos/clients/wcny.webp", industry: "TV, Radio & Media" },
+  { name: "Saab Sensis", src: "/breakthrough/logos/clients/saab-sensis.webp", industry: "Aerospace & Defense" },
+  { name: "JADAK", src: "/breakthrough/logos/clients/jadak.webp", industry: "Healthcare & Tech" },
+  { name: "Carie Boyd Pharmaceuticals", src: "/breakthrough/logos/clients/carie-boyd.webp", industry: "Healthcare & Pharma" },
 ];
 
 export const ABOUT_CONTENT = {
@@ -83,12 +83,12 @@ export const TEAM_MEMBERS: TeamMember[] = [
   {
     name: "Tison Kelley",
     role: "Founder, Digital Experience Architect",
-    avatar: "/images/team-tison-kelley.webp",
+    avatar: "/breakthrough/images/team-tison-kelley.webp",
   },
   {
     name: "Ron Griffel",
     role: "Creative & Web Design Director",
-    avatar: "/images/team-ron-griffel.webp",
+    avatar: "/breakthrough/images/team-ron-griffel.webp",
   },
 ];
 
@@ -98,7 +98,7 @@ export const SHOWCASE_TILES_ROW_1: ShowcaseTile[] = [
     client: "Pharma 503A/503B Portal",
     category: "Enterprise Portal",
     metric: "$0 → $1M/mo orders",
-    image: "/images/case-pharma-clinical.jpg",
+    image: "/breakthrough/images/case-pharma-clinical.jpg",
     imagePosition: "object-[center_22%]",
     bgTone: "dark",
   },
@@ -107,7 +107,7 @@ export const SHOWCASE_TILES_ROW_1: ShowcaseTile[] = [
     client: "Euclid Vision Group",
     category: "Global Healthcare",
     metric: "Worldwide Ortho-K SEO/AIO",
-    image: "/images/case-euclid.webp",
+    image: "/breakthrough/images/case-euclid.webp",
     bgTone: "light",
   },
   {
@@ -115,7 +115,7 @@ export const SHOWCASE_TILES_ROW_1: ShowcaseTile[] = [
     client: "Westfall Law",
     category: "National Law Firm",
     metric: "+300% engagement",
-    image: "/images/case-westfall.webp",
+    image: "/breakthrough/images/case-westfall.webp",
     bgTone: "dark",
   },
 ];
@@ -126,7 +126,7 @@ export const SHOWCASE_TILES_ROW_2: ShowcaseTile[] = [
     client: "Century",
     category: "Financial Services",
     metric: "+400% traffic & leads",
-    image: "/images/case-century.webp",
+    image: "/breakthrough/images/case-century.webp",
     bgTone: "light",
   },
   {
@@ -134,7 +134,7 @@ export const SHOWCASE_TILES_ROW_2: ShowcaseTile[] = [
     client: "Citrus TV",
     category: "Broadcast & Media",
     metric: "+240% monthly audience",
-    image: "/images/case-citrus-tv.webp",
+    image: "/breakthrough/images/case-citrus-tv.webp",
     bgTone: "dark",
   },
   {
@@ -142,7 +142,7 @@ export const SHOWCASE_TILES_ROW_2: ShowcaseTile[] = [
     client: "FrancisCorps",
     category: "Non-Profit",
     metric: "100% volunteer spots filled",
-    image: "/images/case-franciscorps.webp",
+    image: "/breakthrough/images/case-franciscorps.webp",
     bgTone: "coral",
   },
 ];
@@ -164,7 +164,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     summary:
       "24/7 customer registration, FDA/DEA compliant 503A & 503B ordering workflows, and deep Salesforce ERP integration that doubled the customer base to 6,500+ healthcare providers.",
     category: "Enterprise Ecommerce & Portal",
-    image: "/images/case-pharma-clinical.jpg",
+    image: "/breakthrough/images/case-pharma-clinical.jpg",
     imagePosition: "object-[center_20%]",
   },
   {
@@ -175,7 +175,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     summary:
       "Unified parent digital ecosystem supporting international acquisitions, custom Ortho-K certification portals, and global eye-care practitioner growth.",
     category: "Global Healthcare Platform",
-    image: "/images/case-euclid.webp",
+    image: "/breakthrough/images/case-euclid.webp",
   },
   {
     id: "westfall-law",
@@ -185,7 +185,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     summary:
       "Conversion-focused digital architecture and positioning overhaul for a growing legal practice, sustaining multi-year lead momentum into its third year.",
     category: "Law Firm Digital Platform",
-    image: "/images/case-westfall.webp",
+    image: "/breakthrough/images/case-westfall.webp",
   },
   {
     id: "century",
@@ -195,7 +195,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     summary:
       "High-trust financial UX, technical SEO, and lead qualification flows built to scale organic acquisition across competitive national search terms.",
     category: "Lead Generation & SEO",
-    image: "/images/case-century.webp",
+    image: "/breakthrough/images/case-century.webp",
   },
   {
     id: "citrus-tv",
@@ -205,7 +205,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     summary:
       "Fast, mobile-first editorial & broadcast publishing experience engineered for Syracuse University's student-run television network.",
     category: "TV, Radio & Media",
-    image: "/images/case-citrus-tv.webp",
+    image: "/breakthrough/images/case-citrus-tv.webp",
   },
   {
     id: "franciscorps",
@@ -215,7 +215,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     summary:
       "Dual public and alumni websites with seamless Formstack ticketing and sponsorship flows — versatile, effortless to manage, and built to last.",
     category: "Non-Profit & Community",
-    image: "/images/case-franciscorps.webp",
+    image: "/breakthrough/images/case-franciscorps.webp",
   },
 ];
 
@@ -274,7 +274,7 @@ export const TESTIMONIAL_SLIDES: TestimonialSlide[] = [
     authorName: "AJ LaPoint",
     authorRole: "Director, FrancisCorps",
     badge: "FrancisCorps",
-    avatar: "/images/client-aj-lapoint.png",
+    avatar: "/breakthrough/images/client-aj-lapoint.png",
   },
   {
     id: "pharma-result",
@@ -284,7 +284,7 @@ export const TESTIMONIAL_SLIDES: TestimonialSlide[] = [
     authorName: "Pharma 503A/503B Portal",
     authorRole: "Enterprise Customer Portal · 20:1 Projected First-Year ROI",
     badge: "Healthcare",
-    avatar: "/images/case-pharma-clinical.jpg",
+    avatar: "/breakthrough/images/case-pharma-clinical.jpg",
   },
   {
     id: "westfall-result",
@@ -294,7 +294,7 @@ export const TESTIMONIAL_SLIDES: TestimonialSlide[] = [
     authorName: "Westfall Law",
     authorRole: "National Law Practice · Verified Client Outcome",
     badge: "Westfall Law",
-    avatar: "/images/case-westfall.webp",
+    avatar: "/breakthrough/images/case-westfall.webp",
   },
 ];
 
@@ -313,7 +313,7 @@ export const INSIGHTS_ITEMS: InsightItem[] = [
     dotColor: "#FF8B77",
     date: "February 2026",
     title: "AI in the Browser: Zillow Searches & Formula-Free Google Sheets",
-    image: "/images/insight-ai-browser.png",
+    image: "/breakthrough/images/insight-ai-browser.png",
     href: "https://breakthroughdesign.com/insights/ai-in-the-browser-zillow-searches-formula-free-google-sheets/",
   },
   {
@@ -322,7 +322,7 @@ export const INSIGHTS_ITEMS: InsightItem[] = [
     dotColor: "#FF8B77",
     date: "February 2026",
     title: "AI Security, Prompt Injections, & How to Protect Yourself",
-    image: "/images/insight-ai-security.png",
+    image: "/breakthrough/images/insight-ai-security.png",
     href: "https://breakthroughdesign.com/insights/ai-security-prompt-injections-how-to-protect-yourself/",
   },
   {
@@ -331,7 +331,7 @@ export const INSIGHTS_ITEMS: InsightItem[] = [
     dotColor: "#FF8B77",
     date: "Featured Research",
     title: "The Future of Financial Advisor Marketing: Well-Positioned, Human-Centered Firms",
-    image: "/images/insight-ria-marketing.webp",
+    image: "/breakthrough/images/insight-ria-marketing.webp",
     href: "https://breakthroughdesign.com/insights/the-future-of-ria-marketing-positioning-and-human-centered-firms/",
   },
   {
@@ -340,7 +340,7 @@ export const INSIGHTS_ITEMS: InsightItem[] = [
     dotColor: "#F8CB47",
     date: "2026",
     title: "We're hiring a Web Developer / Designer",
-    image: "/images/case-pharma-portal-ui.png",
+    image: "/breakthrough/images/case-pharma-portal-ui.png",
     href: "#contact",
     badgeText: "NOW HIRING",
   },
@@ -350,7 +350,7 @@ export const INSIGHTS_ITEMS: InsightItem[] = [
     dotColor: "#57AEFF",
     date: "Community Impact",
     title: "13 websites donated to local charities",
-    image: "/images/community-charity-websites.webp",
+    image: "/breakthrough/images/community-charity-websites.webp",
     href: "#about",
   },
   {
@@ -359,7 +359,7 @@ export const INSIGHTS_ITEMS: InsightItem[] = [
     dotColor: "#57AEFF",
     date: "Community Impact",
     title: "4,000+ meals made and served to people experiencing homelessness",
-    image: "/images/community-meals.webp",
+    image: "/breakthrough/images/community-meals.webp",
     href: "#about",
   },
   {
@@ -368,7 +368,7 @@ export const INSIGHTS_ITEMS: InsightItem[] = [
     dotColor: "#F8CB47",
     date: "2003",
     title: "Where it all started — 20+ years of human-centered digital platforms",
-    image: "/images/about-studio.webp",
+    image: "/breakthrough/images/about-studio.webp",
     href: "#about",
   },
 ];
@@ -414,10 +414,10 @@ export const FOOTER_COLUMNS = {
 };
 
 export const FEATURED_MEDIA_LOGOS: MediaLogo[] = [
-  { name: "Fox News", src: "/logos/media/fox.webp" },
-  { name: "The New York Times", src: "/logos/media/nytimes.webp" },
-  { name: "CNBC", src: "/logos/media/cnbc.webp" },
-  { name: "ABC", src: "/logos/media/abc.webp" },
-  { name: "Forbes", src: "/logos/media/forbes.webp" },
-  { name: "PBS", src: "/logos/media/pbs.webp" },
+  { name: "Fox News", src: "/breakthrough/logos/media/fox.webp" },
+  { name: "The New York Times", src: "/breakthrough/logos/media/nytimes.webp" },
+  { name: "CNBC", src: "/breakthrough/logos/media/cnbc.webp" },
+  { name: "ABC", src: "/breakthrough/logos/media/abc.webp" },
+  { name: "Forbes", src: "/breakthrough/logos/media/forbes.webp" },
+  { name: "PBS", src: "/breakthrough/logos/media/pbs.webp" },
 ];

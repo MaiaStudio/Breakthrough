@@ -45,7 +45,7 @@ export const metadata: Metadata = {
       "Web design, custom ecommerce, and digital growth platforms engineered in Syracuse, NY since 2003.",
     images: [
       {
-        url: "/images/about-studio.webp",
+        url: "/breakthrough/images/about-studio.webp",
         width: 1200,
         height: 630,
         alt: "Breakthrough Design Group — Digital Growth Platforms",
@@ -57,14 +57,14 @@ export const metadata: Metadata = {
     title: "Breakthrough Design Group — Building Digital Growth Platforms",
     description:
       "Web design, custom ecommerce, and digital growth platforms engineered in Syracuse, NY since 2003.",
-    images: ["/images/about-studio.webp"],
+    images: ["/breakthrough/images/about-studio.webp"],
   },
   robots: {
     index: true,
     follow: true,
   },
   icons: {
-    icon: "/seo/favicon.svg",
+    icon: "/breakthrough/seo/favicon.svg",
   },
 };
 
